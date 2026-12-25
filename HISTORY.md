@@ -4,6 +4,12 @@
 > standalone notification-dismissal engine. For the current integrated
 > ShutUpMac + Notilog application, see `README.md` and `CHANGELOG.md`.
 
+> **Historical scope:** The architecture and investigation below describe
+> behavior before macOS 27. This work was developed mostly, but not
+> exclusively, on macOS Sequoia and Tahoe. Treat those sections as a record of
+> the earlier implementation; the macOS 27 findings and compatibility update
+> are documented at the end of this file.
+
 ## Overview
 
 This project implements a native Swift command-line utility that
@@ -14,7 +20,7 @@ The objective was to eliminate brittle GUI automation (mouse clicks,
 keyboard navigation, macro tools) and replace it with a robust
 implementation that interacts directly with macOS accessibility objects.
 
-Current implementation uses only the public Accessibility framework to:
+The pre-macOS 27 implementation used the public Accessibility framework to:
 
 -   Open Notification Center
 -   Locate the "Clear Notifications..." control
@@ -99,7 +105,7 @@ This discovery unlocked the native implementation.
 
 ------------------------------------------------------------------------
 
-## Final Architecture
+## Pre-macOS 27 Architecture
 
 ### Opening Notification Center
 
@@ -187,7 +193,7 @@ Historical tools used during reverse engineering:
 
 ------------------------------------------------------------------------
 
-## Current Status
+## Pre-macOS 27 Status
 
 -   Native Swift implementation
 -   No mouse movement
@@ -201,6 +207,59 @@ application. The current app adds embedded Notilog monitoring, Activity history,
 rules-based automation, privacy controls, retention management, and a native
 macOS Settings interface. Remaining release work is primarily distribution
 validation, packaging, and documentation rather than core feature development.
+
+------------------------------------------------------------------------
+
+## macOS 27 (Golden Gate) Findings
+
+The following Accessibility behavior was confirmed on macOS 27.3, build
+26C62, during the Golden Gate compatibility investigation.
+
+### Opening and closing Notification Center
+
+The old search for the Clock menu extra in the Control Center and
+SystemUIServer application trees does not reliably find it on macOS 27. The
+actionable Clock item is owned by `MenuBarAgent`
+(`com.apple.MenuBarAgent`). Its Accessibility element is:
+
+- Role: `AXMenuBarItem`
+- Subrole: `AXMenuExtra`
+- Identifier: `com.apple.menuextra.clock`
+- Actions: `AXShowMenu` and `AXPress`
+
+The confirmed coordinate-free route is to read `AXExtrasMenuBar` from the
+MenuBarAgent application element, traverse the available descendants, and
+match the Clock identifier. A standalone probe also found the item through
+`AXWindows`. Child positions vary and must not be treated as stable
+identifiers.
+
+One `AXPress` opens Notification Center when it is closed. A separately
+issued `AXPress` closes it when it is open. Accessibility Inspector and the
+standalone probe both confirmed this toggle behavior. Fixed screen coordinates
+and synthetic keypresses are not needed for this route.
+
+### Compatibility update
+
+The shared ShutUpMac engine now searches MenuBarAgent first, using
+`AXExtrasMenuBar` and then its Accessibility windows, and retains the earlier
+Control Center and SystemUIServer searches as fallbacks for older macOS
+versions. The lookup resolves the process and matches the Clock identifier at
+runtime; it does not depend on a PID or child index.
+
+Both the GUI app and `shutupmac-cli` use this shared path. The app and CLI
+schemes built, the existing Xcode test suite passed, and the integrated
+clear-all action was manually verified on the affected Golden Gate system.
+Older macOS releases were not available for live testing, so backward
+compatibility relies on retaining the previous discovery path.
+
+### Scope of the findings
+
+The change addresses how the Clock trigger is discovered and pressed. The
+notification clearing flow continues to locate and invoke the accessible
+“Clear All Notifications” menu item after Notification Center opens. Earlier
+captures of Notification Center and UserNotificationCenter application roots
+showed no usable notification window tree in some states, so those roots alone
+are not a dependable way to discover the Clock trigger.
 
 ------------------------------------------------------------------------
 
