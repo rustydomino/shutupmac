@@ -52,7 +52,7 @@ Hotkeys can be changed in Settings.
 
 ## Installation
 
-1. Download `ShutUpMac-0.6.0-macOS.zip` from the GitHub release.
+1. Download `ShutUpMac-0.6.1-macOS.zip` from the GitHub release.
 2. Extract the ZIP.
 3. Move `ShutUpMac.app` to `/Applications`.
 4. Install the supplied default configuration files:
@@ -74,7 +74,7 @@ Hotkeys can be changed in Settings.
 
 ### Opening the unsigned release
 
-ShutUpMac 0.6.0 is ad hoc signed but is not notarized with Apple. macOS
+ShutUpMac 0.6.1 is ad hoc signed but is not notarized with Apple. macOS
 may initially prevent it from opening.
 
 After attempting to open the app:

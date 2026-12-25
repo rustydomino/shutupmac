@@ -8,9 +8,9 @@ Use this checklist before and after refactors, especially when changing `ShutUpM
 - [ ] ShutUpMac CLI target builds in Debug and Release configurations.
 - [ ] `swift test --package-path Packages/notilog` passes.
 - [ ] The complete ShutUpMac Xcode test target passes.
-- [ ] App bundle metadata reports version `0.6.0` and build `1`.
-- [ ] Standalone and embedded `shutupmac-cli --version` report `ShutUpMac 0.6.0 (1)`.
-- [ ] `notilog-cli --version` reports `0.6.0`.
+- [ ] App bundle metadata reports version `0.6.1` and build `1`.
+- [ ] Standalone and embedded `shutupmac-cli --version` report `ShutUpMac 0.6.1 (1)`.
+- [ ] `notilog-cli --version` reports `0.6.1`.
 - [ ] `stfu --help` / `shutupmac-cli --help` prints usage.
 - [ ] Unknown flags fail cleanly with usage.
 - [ ] `--debug` is quiet enough to read.

@@ -1,1 +1,1 @@
-public let notilogVersion = "0.6.0"
+public let notilogVersion = "0.6.1"

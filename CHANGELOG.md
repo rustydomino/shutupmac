@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-25
+
 ### Fixed
 
 - Restored **Clear All Notifications** on macOS 27 by discovering the Clock menu extra through MenuBarAgent's Accessibility tree and pressing it to open and close Notification Center.
