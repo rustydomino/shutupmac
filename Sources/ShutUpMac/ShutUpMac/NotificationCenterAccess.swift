@@ -287,11 +287,17 @@ func ensureNotificationCenterOpen() -> AXUIElement? {
 ///
 /// The Clock menu extra is a toggle, so this function checks the panel state
 /// after pressing and retries if necessary.
-func ensureNotificationCenterClosed() {
+@discardableResult
+func ensureNotificationCenterClosed() -> Bool {
+    guard AXIsProcessTrusted() else {
+        debugLog("Cannot verify Notification Center closure without Accessibility permission")
+        return false
+    }
+
     for attempt in 1...Config.notificationCenterCloseRetries {
         if !isNotificationCenterOpen() {
             debugLog("Notification Center panel is closed")
-            return
+            return true
         }
 
         debugLog("Notification Center panel still open; close attempt \(attempt)")
@@ -304,11 +310,12 @@ func ensureNotificationCenterClosed() {
 
         if closed {
             debugLog("Notification Center panel closed")
-            return
+            return true
         }
 
         Thread.sleep(forTimeInterval: Config.notificationCenterCloseRetryDelay)
     }
 
     debugLog("Notification Center panel still appears open after close retries")
+    return false
 }

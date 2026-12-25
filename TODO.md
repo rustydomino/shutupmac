@@ -128,8 +128,10 @@ feature expansion.
       successful scan that found no notifications, so transient failures do
       not create false disappearance events. Failed scans now leave tracker
       state unchanged until a successful scan is available.
-- [ ] Make Clear All report success only when the Accessibility control was
-      found and the clear/close operation was confirmed.
+- [x] Verify that Clear All removes the notification items visible before the
+      action and closes Notification Center. Report failures when visible items
+      remain or the close cannot be confirmed; report an empty panel as a
+      successful no-op.
 - [ ] Avoid revisiting overlapping Accessibility child collections during AX
       tree searches.
 - [ ] Probe macOS 27 temporary notification banners and compare their AX
