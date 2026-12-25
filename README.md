@@ -34,7 +34,7 @@ GitHub page: https://github.com/rustydomino/shutupmac
 | Action | What it does |
 | --- | --- |
 | Clear Most Recent Notification | Clears the top visible notification, or clears the top visible notification stack if the newest visible item is a stack. |
-| Clear Desktop Notifications | Clears currently visible desktop notifications and visible stacks without opening Notification Center. |
+| Clear Desktop Notifications | Clears currently visible persistent alerts, temporary banners, and notification stacks without opening Notification Center. |
 | Clear All Notifications | Opens Notification Center if needed and clears all available notifications. |
 | Send Test Notification | Sends a test notification so you can verify notification-clearing behavior. |
 
@@ -206,6 +206,11 @@ shutupmac-cli --dismiss-key "AXNotificationCenterAlert|D52E0071-45AD-440A-AEE3-4
 
 `--dismiss-key` dismisses one currently visible notification or notification stack by runtime Accessibility key.
 
+Persistent alerts and temporary banners are both treated as single
+notifications and dismissed through their advertised Accessibility `Close`
+action. Notification stacks remain a separate kind and use their `Clear All`
+action.
+
 Key format:
 
 ```text
@@ -216,6 +221,7 @@ Example:
 
 ```text
 AXNotificationCenterAlert|D52E0071-45AD-440A-AEE3-40DF7D88CDC7
+AXNotificationCenterBanner|A2C8C492-B9B6-4BDE-A7D8-37B74E6B55B1
 ```
 
 This key is not a permanent Apple notification database ID. It identifies a currently visible Accessibility element, so it is intended for immediate automation by tools that observe visible notifications and then ask ShutUpMac to dismiss the matching element.
@@ -333,8 +339,8 @@ NotificationClearAll.swift
   Robust clear-all behavior
 
 VisibleNotifications.swift
-  Visible notification and visible stack discovery/actions, including
-  targeted dismissal by runtime Accessibility key
+  Persistent alert, temporary banner, and visible stack discovery/actions,
+  including targeted dismissal by runtime Accessibility key
 
 AXDiagnostics.swift
   Developer AX dump and menu probing diagnostics

@@ -128,6 +128,16 @@ The current notification key is composed from the AX subrole and AX identifier:
 
 This key is used for lifecycle correlation, active-state tracking, and ShutUpMac dismissal verification.
 
+The scanner preserves the subrole reported by macOS rather than replacing it
+with a normalized kind. Persistent alerts and temporary banners share
+single-notification handling while keeping distinct keys.
+
+| Observed AX subrole | Notification kind | Dismissal action |
+|---|---|---|
+| `AXNotificationCenterAlert` | Single | `Close` |
+| `AXNotificationCenterBanner` | Single | `Close` |
+| `AXNotificationCenterAlertStack` | Stack | `Clear All` |
+
 ### `NotificationSnapshot`
 
 Represents one scan of visible notifications at a specific timestamp.
@@ -163,7 +173,7 @@ The scanner:
 
 - Locates known Notification Center processes.
 - Traverses their AX trees.
-- Detects notification alert and alert-stack subroles.
+- Detects persistent notification alert, temporary banner, and alert-stack subroles.
 - Extracts app, title, subtitle, body, subrole, and AX identifier.
 - Deduplicates candidates by notification key.
 - Produces `[VisibleNotification]`.

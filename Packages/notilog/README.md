@@ -9,6 +9,8 @@ The project consists of a reusable Swift library, `NotilogCore`, and a CLI host,
 ## Current Features
 
 - Observe visible macOS notifications through Accessibility.
+- Recognize persistent notification alerts and temporary desktop banners as
+  individual notifications when macOS exposes them in the AX tree.
 - Extract:
   - Notification key
   - AX subrole
@@ -32,6 +34,8 @@ The project consists of a reusable Swift library, `NotilogCore`, and a CLI host,
 - Run supported ShutUpMac notification dismissal actions with `--run-actions`.
 - Capture dismissal status and delayed verification outcomes.
 - Use the dedicated `shutupmac_dismiss` action.
+- Preserve the exact observed AX subrole in notification keys, including
+  `AXNotificationCenterBanner|...` for temporary banners.
 - Track delayed ShutUpMac outcomes as `probably_succeeded` or `definitely_failed`.
 - Run with no database writes using `--no-logging`.
 - Suppress routine watch output using `--quiet`.
