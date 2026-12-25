@@ -11,21 +11,13 @@ enum VisibleNotificationKind: String, Hashable {
 
     init?(subrole: String) {
         switch subrole {
-        case Config.notificationAlertSubrole:
+        case Config.notificationAlertSubrole,
+             Config.notificationBannerSubrole:
             self = .single
         case Config.notificationAlertStackSubrole:
             self = .stack
         default:
             return nil
-        }
-    }
-
-    var subrole: String {
-        switch self {
-        case .single:
-            return Config.notificationAlertSubrole
-        case .stack:
-            return Config.notificationAlertStackSubrole
         }
     }
 
@@ -51,14 +43,11 @@ enum VisibleNotificationKind: String, Hashable {
 struct VisibleNotificationItem {
     let element: AXUIElement
     let kind: VisibleNotificationKind
+    let axSubrole: String
     let frame: CGRect
 
     var kindLabel: String {
         kind.label
-    }
-
-    var axSubrole: String {
-        kind.subrole
     }
 
     var axIdentifier: String {
@@ -66,11 +55,7 @@ struct VisibleNotificationItem {
     }
 
     var notificationAXKey: NotificationAXKey? {
-        guard !axIdentifier.isEmpty else {
-            return nil
-        }
-
-        return NotificationAXKey(
+        makeNotificationAXKey(
             subrole: axSubrole,
             axIdentifier: axIdentifier
         )
@@ -81,6 +66,28 @@ struct VisibleNotificationItem {
             actionName.localizedCaseInsensitiveContains(kind.actionNameFragment)
         }
     }
+}
+
+func makeNotificationAXKey(
+    subrole: String,
+    axIdentifier: String
+) -> NotificationAXKey? {
+    guard !subrole.isEmpty, !axIdentifier.isEmpty else {
+        return nil
+    }
+
+    return NotificationAXKey(
+        subrole: subrole,
+        axIdentifier: axIdentifier
+    )
+}
+
+func notificationAXKey(
+    _ key: NotificationAXKey,
+    matchesSubrole subrole: String,
+    axIdentifier: String
+) -> Bool {
+    key.subrole == subrole && key.axIdentifier == axIdentifier
 }
 
 func notificationSearchRoots(logFound: Bool = true) -> [AXUIElement] {
@@ -124,6 +131,7 @@ func visibleNotificationItemIdentityKey(_ item: VisibleNotificationItem) -> Stri
     let actionKey = actions(item.element).joined(separator: "|")
 
     return [
+        item.axSubrole,
         item.kind.rawValue,
         roundedFrameKey(item.frame),
         title,
@@ -159,6 +167,7 @@ func collectVisibleNotificationItems(
             VisibleNotificationItem(
                 element: e,
                 kind: kind,
+                axSubrole: subrole,
                 frame: frame
             )
         )
@@ -256,15 +265,18 @@ func visibleNotificationItem(
     in items: [VisibleNotificationItem]
 ) -> VisibleNotificationItem? {
     items.first { item in
-        item.axSubrole == key.subrole &&
-        item.axIdentifier == key.axIdentifier
+        notificationAXKey(
+            key,
+            matchesSubrole: item.axSubrole,
+            axIdentifier: item.axIdentifier
+        )
     }
 }
 
 func visibleNotificationStableKey(_ item: VisibleNotificationItem) -> String {
     let id = strAttr(item.element, kAXIdentifierAttribute) ?? ""
     if !id.isEmpty {
-        return "\(item.kind.rawValue)::id::\(id)"
+        return "\(item.axSubrole)::id::\(id)"
     }
 
     let title = strAttr(item.element, kAXTitleAttribute) ?? ""
@@ -274,7 +286,7 @@ func visibleNotificationStableKey(_ item: VisibleNotificationItem) -> String {
     // Fallback for OS versions/elements that do not expose AXIdentifier.
     // Avoid frame here because notification frames move during animations.
     return [
-        item.kind.rawValue,
+        item.axSubrole,
         title,
         desc,
         actionKey

@@ -206,7 +206,14 @@ final class NotificationEventCoordinatorTests: XCTestCase {
                     ]
                 ),
             ],
-            dismissalVerificationDelay: 2
+            dismissalVerificationDelay: 2,
+            dismissalHandler: { _ in
+                NotificationDismissalResult(
+                    succeeded: false,
+                    message: "Dismiss action was performed, but no visible progress was observed",
+                    exitCode: 1
+                )
+            }
         )
 
         let timestamp = Date(timeIntervalSince1970: 10)
@@ -360,7 +367,8 @@ final class NotificationEventCoordinatorTests: XCTestCase {
         rules: [NotificationRule],
         store: NotificationStore? = nil,
         session: ObservationSession? = nil,
-        dismissalVerificationDelay: TimeInterval = 2
+        dismissalVerificationDelay: TimeInterval = 2,
+        dismissalHandler: NotificationDismissalHandler? = nil
     ) -> (
         coordinator: NotificationEventCoordinator,
         cycleProcessor: MonitoringCycleProcessor
@@ -377,7 +385,10 @@ final class NotificationEventCoordinatorTests: XCTestCase {
 
         let automationProcessor =
             NotificationAutomationProcessor(
-                engine: AutomationEngine(rules: rules)
+                engine: AutomationEngine(rules: rules),
+                runner: ActionRunner(
+                    dismissalHandler: dismissalHandler
+                )
             )
 
         let actionResultCoordinator =

@@ -207,7 +207,8 @@ func axDumpReasons(
         reasons.append("action contains close")
     }
 
-    if subrole == Config.notificationAlertSubrole || subrole == Config.notificationAlertStackSubrole {
+    if let subrole,
+       VisibleNotificationKind(subrole: subrole) != nil {
         reasons.append("notification item")
     }
 

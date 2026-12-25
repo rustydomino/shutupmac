@@ -135,9 +135,11 @@ feature expansion.
       action and closes Notification Center. Report failures when visible items
       remain or the close cannot be confirmed; report an empty panel as a
       successful no-op.
-- [ ] Probe macOS 27 temporary notification banners and compare their AX
-      subroles and available dismiss actions with persistent Notification
-      Center items.
+- [x] Probe macOS 27 temporary notification banners and confirm their AX
+      `Close` action works. Production now recognizes banners as single items
+      and preserves their actual AX subrole in targeted keys.
+- [ ] Manually smoke-test temporary-banner discovery and dismissal through the
+      CLI, GUI hotkeys, targeted AX keys, and Notilog rules on macOS 27.
 
 ## Deferred CLI and shared-runtime review
 

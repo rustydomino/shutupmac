@@ -100,7 +100,14 @@ enum NotificationScannerConfig {
     ]
 
     static let alertSubrole = "AXNotificationCenterAlert"
+    static let bannerSubrole = "AXNotificationCenterBanner"
     static let stackSubrole = "AXNotificationCenterAlertStack"
+
+    static func isNotificationSubrole(_ subrole: String) -> Bool {
+        subrole == alertSubrole ||
+            subrole == bannerSubrole ||
+            subrole == stackSubrole
+    }
 }
 
 func findTextValue(in root: AXUIElement, identifier: String, maxDepth: Int = 5) -> String {
@@ -283,7 +290,7 @@ public final class NotificationScanner {
 
             let subrole = strAttr(element, kAXSubroleAttribute) ?? ""
 
-            if subrole == NotificationScannerConfig.alertSubrole || subrole == NotificationScannerConfig.stackSubrole {
+            if NotificationScannerConfig.isNotificationSubrole(subrole) {
                 candidateNotificationCount += 1
                 
                 let notificationID = strAttr(element, kAXIdentifierAttribute) ?? elementKey(element)

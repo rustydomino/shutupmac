@@ -3,6 +3,27 @@ import Foundation
 import XCTest
 
 final class NotificationMonitorTests: XCTestCase {
+    func testScannerRecognizesAlertBannerAndStackSubroles() {
+        XCTAssertTrue(
+            NotificationScannerConfig.isNotificationSubrole(
+                NotificationScannerConfig.alertSubrole
+            )
+        )
+        XCTAssertTrue(
+            NotificationScannerConfig.isNotificationSubrole(
+                NotificationScannerConfig.bannerSubrole
+            )
+        )
+        XCTAssertTrue(
+            NotificationScannerConfig.isNotificationSubrole(
+                NotificationScannerConfig.stackSubrole
+            )
+        )
+        XCTAssertFalse(
+            NotificationScannerConfig.isNotificationSubrole("AXUnknown")
+        )
+    }
+
     func testProcessScanCoordinatesAllResultTypesInOrder()
         throws
     {
@@ -204,7 +225,14 @@ final class NotificationMonitorTests: XCTestCase {
                 )
             ],
             automationMode: .runActions,
-            dismissalVerificationDelay: 2
+            dismissalVerificationDelay: 2,
+            dismissalHandler: { _ in
+                NotificationDismissalResult(
+                    succeeded: false,
+                    message: "Dismiss action was performed, but no visible progress was observed",
+                    exitCode: 1
+                )
+            }
         )
 
         let firstResult =
@@ -644,7 +672,8 @@ final class NotificationMonitorTests: XCTestCase {
         pendingActionVerifications:
             [PendingActionVerification] = [],
         dismissalVerificationDelay:
-            TimeInterval = 2
+            TimeInterval = 2,
+        dismissalHandler: NotificationDismissalHandler? = nil
     ) -> (
         monitor: NotificationMonitor,
         cycleProcessor: MonitoringCycleProcessor
@@ -671,6 +700,9 @@ final class NotificationMonitorTests: XCTestCase {
             NotificationAutomationProcessor(
                 engine: AutomationEngine(
                     rules: rules
+                ),
+                runner: ActionRunner(
+                    dismissalHandler: dismissalHandler
                 )
             )
 

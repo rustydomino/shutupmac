@@ -222,7 +222,7 @@ final class AutomationEngineTests: XCTestCase {
         XCTAssertEqual(matches[0].ruleName, "appeared notification")
         XCTAssertEqual(
             matches[0].action.summary,
-            "/usr/bin/true --notification-key {{notification.key}}")
+            "Observed notification from {{notification.app}}")
     }
 
     func testBuiltInProbeDoesNotMatchDisappearedEvents() {

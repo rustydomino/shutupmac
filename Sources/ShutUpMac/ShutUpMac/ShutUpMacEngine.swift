@@ -43,6 +43,7 @@ enum Config {
     static let clearAllButtonDescription = "Clear All Notifications"
 
     static let notificationAlertSubrole = "AXNotificationCenterAlert"
+    static let notificationBannerSubrole = "AXNotificationCenterBanner"
     static let notificationAlertStackSubrole = "AXNotificationCenterAlertStack"
     static let notificationCloseActionNameFragment = "Close"
     static let notificationClearAllActionNameFragment = "Clear All"

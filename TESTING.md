@@ -42,6 +42,17 @@ Generate one visible notification.
 - [ ] `--clear-desktop` closes it.
 - [ ] `--clear-all` clears it through Notification Center.
 
+## Temporary notification banner
+
+Generate a temporary banner using NotiGen while the Notification Center panel is closed.
+
+- [ ] `--list-visible` reports it as an actionable `single` with an `AXNotificationCenterBanner|...` key.
+- [ ] `--clear-single` closes the banner without opening Notification Center.
+- [ ] `--dismiss-key` with that exact banner key closes it; an alert key with the same identifier does not match it.
+- [ ] GUI single/visible dismissal hotkeys close temporary banners and persistent alerts.
+- [ ] A matching Notilog rule can dismiss the temporary banner without changing the GUI's dismiss-only action boundary.
+- [ ] Full Notification Center open, clear-all, and close behavior remains unchanged.
+
 ## Multiple visible notifications
 
 Generate several visible notifications from the same test source.

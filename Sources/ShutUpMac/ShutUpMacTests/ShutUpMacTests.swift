@@ -33,6 +33,61 @@ private final class StubAutomationConfigurationActivator:
 
 final class ShutUpMacTests: XCTestCase {
 
+    func testVisibleNotificationSubrolesMapToExpectedKindsAndActions() {
+        let alert = VisibleNotificationKind(
+            subrole: Config.notificationAlertSubrole
+        )
+        let banner = VisibleNotificationKind(
+            subrole: Config.notificationBannerSubrole
+        )
+        let stack = VisibleNotificationKind(
+            subrole: Config.notificationAlertStackSubrole
+        )
+
+        XCTAssertEqual(alert, .single)
+        XCTAssertEqual(banner, .single)
+        XCTAssertEqual(stack, .stack)
+        XCTAssertEqual(alert?.actionNameFragment, "Close")
+        XCTAssertEqual(banner?.actionNameFragment, "Close")
+        XCTAssertEqual(stack?.actionNameFragment, "Clear All")
+        XCTAssertNil(VisibleNotificationKind(subrole: "AXUnknownNotification"))
+    }
+
+    func testNotificationAXKeysPreserveAlertAndBannerSubroles() {
+        let identifier = "notification-123"
+        let alertKey = makeNotificationAXKey(
+            subrole: Config.notificationAlertSubrole,
+            axIdentifier: identifier
+        )
+        let bannerKey = makeNotificationAXKey(
+            subrole: Config.notificationBannerSubrole,
+            axIdentifier: identifier
+        )
+
+        XCTAssertEqual(
+            alertKey?.rawValue,
+            "AXNotificationCenterAlert|notification-123"
+        )
+        XCTAssertEqual(
+            bannerKey?.rawValue,
+            "AXNotificationCenterBanner|notification-123"
+        )
+        XCTAssertFalse(
+            notificationAXKey(
+                alertKey!,
+                matchesSubrole: Config.notificationBannerSubrole,
+                axIdentifier: identifier
+            )
+        )
+        XCTAssertTrue(
+            notificationAXKey(
+                bannerKey!,
+                matchesSubrole: Config.notificationBannerSubrole,
+                axIdentifier: identifier
+            )
+        )
+    }
+
     func testRulesAutoDismissDefaultsToEnabled() throws {
         let suiteName =
             "ShutUpMacTests.rulesAutoDismiss.default."
