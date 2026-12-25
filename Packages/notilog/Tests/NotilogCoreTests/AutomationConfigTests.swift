@@ -2,7 +2,7 @@ import XCTest
 @testable import NotilogCore
 
 final class AutomationConfigTests: XCTestCase {
-    func testDecodesExecRuleConfig() throws {
+    func testRejectsConfiguredExecAction() throws {
         let json = """
         {
           "rules": [
@@ -29,24 +29,12 @@ final class AutomationConfigTests: XCTestCase {
         """.data(using: .utf8)!
 
         let config = try JSONDecoder().decode(AutomationConfig.self, from: json)
-        let rules = try config.notificationRules()
-
-        XCTAssertEqual(rules.count, 1)
-        XCTAssertEqual(
-            rules[0].id,
-            UUID(
-                uuidString: "00000000-0000-0000-0000-000000000001"
-            )!
-        )
-        XCTAssertEqual(rules[0].name, "Appeared notification probe")
-        XCTAssertTrue(rules[0].enabled)
-        XCTAssertEqual(
-            rules[0].actions[0].summary,
-            "/usr/bin/true --notification-key {{notification.key}}"
-        )
-
-        let event = sampleEvent(type: .appeared)
-        XCTAssertTrue(rules[0].matches(event))
+        XCTAssertThrowsError(try config.notificationRules()) { error in
+            XCTAssertEqual(
+                error as? AutomationConfigError,
+                .unknownActionType("exec")
+            )
+        }
     }
 
     func testDecodesRuleExceptions() throws {
@@ -163,8 +151,7 @@ final class AutomationConfigTests: XCTestCase {
               },
               "actions": [
                 {
-                  "type": "exec",
-                  "command": "/usr/bin/true"
+                  "type": "shutupmac_dismiss"
                 }
               ]
             }
@@ -234,7 +221,7 @@ final class AutomationConfigTests: XCTestCase {
         }
     }
 
-    func testThrowsForMissingExecCommand() throws {
+    func testExecActionWithoutCommandIsUnsupported() throws {
         let json = """
         {
           "rules": [
@@ -257,12 +244,12 @@ final class AutomationConfigTests: XCTestCase {
         XCTAssertThrowsError(try config.notificationRules()) { error in
             XCTAssertEqual(
                 error as? AutomationConfigError,
-                .missingExecCommand
+                .unknownActionType("exec")
             )
         }
     }
 
-    func testDecodesShutUpMacDismissWithDefaultCommand() throws {
+    func testDecodesShutUpMacDismiss() throws {
         let json = """
         {
           "rules": [
@@ -287,7 +274,7 @@ final class AutomationConfigTests: XCTestCase {
 
         XCTAssertEqual(
             rules[0].actions[0].summary,
-            "ShutUpMac dismiss notification via /Applications/ShutUpMac.app/Contents/Helpers/shutupmac-cli"
+            "Dismiss notification with ShutUpMac"
         )
     }
 

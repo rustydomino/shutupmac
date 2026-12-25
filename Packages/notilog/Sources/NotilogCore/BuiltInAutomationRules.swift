@@ -11,12 +11,8 @@ public enum BuiltInAutomationRules {
                 eventTypes: [.appeared]
             ),
             actions: [
-                .exec(
-                    command: "/usr/bin/true",
-                    arguments: [
-                        "--notification-key",
-                        "{{notification.key}}"
-                    ]
+                .dryRunLog(
+                    message: "Observed notification from {{notification.app}}"
                 )
             ]
         )

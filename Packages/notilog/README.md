@@ -27,10 +27,10 @@ The project consists of a reusable Swift library, `NotilogCore`, and a CLI host,
 - Inspect notification and action history from the CLI.
 - Define multiple JSON automation rules and multiple actions per rule.
 - Match event type, app, title, subtitle, body, or combined notification text.
-- Expand event and notification template variables in action arguments.
+- Expand event and notification template variables in diagnostic log messages.
 - Preview actions with `--dry-run-actions`.
-- Run direct `exec` actions without invoking a shell.
-- Capture action status, exit code, stdout, and stderr.
+- Run supported ShutUpMac notification dismissal actions with `--run-actions`.
+- Capture dismissal status and delayed verification outcomes.
 - Use the dedicated `shutupmac_dismiss` action.
 - Track delayed ShutUpMac outcomes as `probably_succeeded` or `definitely_failed`.
 - Run with no database writes using `--no-logging`.
@@ -108,7 +108,7 @@ An embedding host may supply a different application-support root or fully expli
 
 ## ShutUpMac App Host
 
-The ShutUpMac app uses the legacy Notilog runtime directory and owns the watcher lifecycle with a timer-driven host around `NotificationMonitor`. On launch it loads recent notification appearance records into the Activity tab and then appends live monitoring results. The unified management window also hosts the Rules and Advanced tabs, and the app injects an in-process dismissal handler so `shutupmac_dismiss` actions do not launch the external helper.
+The ShutUpMac app uses the legacy Notilog runtime directory and owns the watcher lifecycle with a timer-driven host around `NotificationMonitor`. On launch it loads recent notification appearance records into the Activity tab and then appends live monitoring results. The unified management window also hosts the Rules and Advanced tabs, and the app injects an in-process dismissal handler so `shutupmac_dismiss` actions do not launch the standalone CLI helper.
 
 ShutUpMac provides live controls for:
 
@@ -348,7 +348,7 @@ Redaction currently protects:
 - `active_notifications`.
 - `action_runs`, including expanded action details.
 
-Rules and actions still evaluate the original notification in memory. This means an external `exec` action can receive original content when its configured arguments use templates such as `{{notification.body}}`. The external process is outside Notilog's redaction boundary.
+Rules and diagnostic log actions still evaluate the original notification in memory. Redaction applies to Notilog-owned output and persistence boundaries.
 
 Redaction currently does not hide notification keys, AX identifiers, AX subroles, rule names, user-authored config strings, or rows written before redaction was enabled.
 
@@ -456,7 +456,7 @@ Example with two rules:
 }
 ```
 
-If no config file exists, Notilog uses a built-in appeared-notification probe backed by `/usr/bin/true`. Actions still require `--dry-run-actions` or `--run-actions`.
+If no config file exists, Notilog uses a built-in appeared-notification diagnostic rule. Actions still require `--dry-run-actions` or `--run-actions`.
 
 ## Rule Matching
 
@@ -511,29 +511,6 @@ disappeared_unobserved
 
 ## Actions
 
-### `exec`
-
-Runs an executable directly with argument-array semantics:
-
-```json
-{
-  "type": "exec",
-  "command": "/usr/bin/true",
-  "arguments": [
-    "--notification-key",
-    "{{notification.key}}"
-  ]
-}
-```
-
-Rules:
-
-- `command` must be an absolute path.
-- `command` is not template-expanded.
-- Each argument is template-expanded.
-- Notilog does not invoke a shell automatically.
-- Exit code, status, stdout, and stderr are captured.
-
 ### `dry_run_log`
 
 Expands a message and records what would be logged:
@@ -562,7 +539,7 @@ Dismisses the matched notification through ShutUpMac using the notification key:
 }
 ```
 
-`ActionRunner` accepts an optional host-provided dismissal handler. When supplied, the handler receives the notification AX key and the external command is not launched. The embedded ShutUpMac app uses this path to call `ShutUpMac.dismissVisibleNotificationResult(matching:)` directly.
+`ActionRunner` accepts an optional host-provided dismissal handler. The embedded ShutUpMac app uses this path to call `ShutUpMac.dismissVisibleNotificationResult(matching:)` directly. The standalone CLI can use only ShutUpMac's fixed dismissal helper; config cannot select an executable or pass arbitrary arguments.
 
 When no handler is supplied, such as in standalone `notilog-cli` operation, the action falls back to the helper command.
 
@@ -572,14 +549,7 @@ Default helper:
 /Applications/ShutUpMac.app/Contents/Helpers/shutupmac-cli
 ```
 
-Override the helper path when needed:
-
-```json
-{
-  "type": "shutupmac_dismiss",
-  "command": "/absolute/path/to/shutupmac-cli"
-}
-```
+The helper path is fixed in the engine and cannot be overridden by config.
 
 For one notification event, all matching rules remain reported and non-dismiss actions still run in configured order, but only the first `shutupmac_dismiss` action is executed. This prevents duplicate dismissal attempts when multiple rules match the same event.
 

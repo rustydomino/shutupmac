@@ -121,6 +121,9 @@ feature expansion.
       stacks only if macOS exposes a dependable AX path.
 - [ ] Consider attachment capture only together with an explicit privacy and
       persistence policy.
+- [ ] Avoid revisiting overlapping Accessibility child collections during AX
+      tree searches. Deferred because current performance is acceptable; revisit
+      if AX searches become noticeably slow.
 
 ## GUI app issues to address before the CLI review
 
@@ -132,30 +135,19 @@ feature expansion.
       action and closes Notification Center. Report failures when visible items
       remain or the close cannot be confirmed; report an empty panel as a
       successful no-op.
-- [ ] Avoid revisiting overlapping Accessibility child collections during AX
-      tree searches.
 - [ ] Probe macOS 27 temporary notification banners and compare their AX
       subroles and available dismiss actions with persistent Notification
       Center items.
 
 ## Deferred CLI and shared-runtime review
 
-Revisit these together after the GUI app issues above. The CLI execution and
-output policies need a deliberate design pass before changing `--run-actions`.
+Configured external command execution has been removed. `--run-actions` is
+limited to supported ShutUpMac actions, including notification dismissal.
 
-- [ ] Reassess `notilog-cli watch --run-actions` trust and authorization,
-      including configured commands that run as the current user.
-- [ ] Prevent notification text from becoming shell syntax when templates are
-      used with shell-based configured commands such as `/bin/sh -c`.
 - [ ] Ensure `notilog-cli watch --debug --redact` does not print raw AX text
       that bypasses redaction.
 - [ ] Escape terminal control characters in notification text printed by the
       CLI.
-- [ ] Prevent configured commands from blocking a monitoring cycle: drain
-      stdout and stderr concurrently, bound captured output, and define a
-      timeout policy.
-- [ ] Consider asynchronous external action execution if synchronous CLI
-      actions cause measurable scan delays.
 - [ ] End CLI watch sessions on normal interrupt and shutdown.
 - [ ] Close SQLite handles when `NotificationStore` initialization fails.
 - [ ] Bound or clear the debug scanner's retained notification-key set during

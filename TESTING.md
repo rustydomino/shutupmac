@@ -151,7 +151,7 @@ notilog-cli retention reset
 - [ ] A malformed `retention.json` is reported and not overwritten implicitly.
 - [ ] `history` and `action-history` do not create a missing database or mutate an existing one.
 - [ ] `watch --no-logging` does not create, open, migrate, prune, or write SQLite.
-- [ ] `watch --no-logging --run-actions` still evaluates rules and executes enabled actions.
+- [ ] `watch --no-logging --run-actions` still evaluates rules and runs supported ShutUpMac dismissal actions.
 
 ## Rules compatibility
 

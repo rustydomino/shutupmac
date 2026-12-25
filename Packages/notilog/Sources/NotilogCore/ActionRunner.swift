@@ -108,20 +108,11 @@ public final class ActionRunner {
                 message: "logged: \(message)"
             )
 
-        case .exec(let command, let arguments):
-            return runExec(
-                command: command,
-                arguments: arguments,
-                match: match,
-                resolvedAction: resolvedAction
-            )
-
-        case .shutUpMacDismiss(let command, let notificationKey):
+        case .shutUpMacDismiss(let notificationKey):
             return runShutUpMacDismiss(
-                command: command,
                 notificationKey: notificationKey,
                 match: match,
-                resolvedAction: resolvedAction,
+                resolvedAction: resolvedAction
             )
         }
     }
@@ -136,19 +127,8 @@ public final class ActionRunner {
                 message: templateExpander.expand(message, for: event)
             )
 
-        case .exec(let command, let arguments):
-            let expandedArguments = arguments.map {
-                templateExpander.expand($0, for: event)
-            }
-
-            return .exec(
-                command: command,
-                arguments: expandedArguments
-            )
-
-        case .shutUpMacDismiss(let command):
+        case .shutUpMacDismiss:
             return .shutUpMacDismiss(
-                command: command,
                 notificationKey: event.notification.key
             )
         }
@@ -161,13 +141,12 @@ public final class ActionRunner {
         case .dryRunLog(let message):
             return "would log: \(message)"
 
-        case .exec, .shutUpMacDismiss:
+        case .shutUpMacDismiss:
             return "would run: \(resolvedAction.summary)"
         }
     }
 
     private func runShutUpMacDismiss(
-        command: String,
         notificationKey: String,
         match: AutomationMatch,
         resolvedAction: ResolvedNotificationAction
@@ -181,9 +160,8 @@ public final class ActionRunner {
             )
         }
 
-        let result = runExec(
-            command: command,
-            arguments: ["--dismiss-key", notificationKey],
+        let result = runDismissalHelper(
+            notificationKey: notificationKey,
             match: match,
             resolvedAction: resolvedAction,
             verificationStatusOnSuccess: .pending
@@ -248,24 +226,13 @@ public final class ActionRunner {
         )
     }
 
-    private func runExec(
-        command: String,
-        arguments: [String],
+    private func runDismissalHelper(
+        notificationKey: String,
         match: AutomationMatch,
         resolvedAction: ResolvedNotificationAction,
         verificationStatusOnSuccess: ActionVerificationStatus? = nil
-    ) -> ActionRunResult {       
-        guard command.hasPrefix("/") else {
-            return ActionRunResult(
-                ruleName: match.ruleName,
-                action: match.action,
-                resolvedAction: resolvedAction,
-                event: match.event,
-                status: .failed,
-                message: "refusing to run non-absolute command path: \(command)"
-            )
-        }
-
+    ) -> ActionRunResult {
+        let command = NotificationAction.shutUpMacHelperPath
         guard FileManager.default.isExecutableFile(atPath: command) else {
             return ActionRunResult(
                 ruleName: match.ruleName,
@@ -279,7 +246,7 @@ public final class ActionRunner {
 
         let process = Process()
         process.executableURL = URL(fileURLWithPath: command)
-        process.arguments = arguments
+        process.arguments = ["--dismiss-key", notificationKey]
 
         let stdoutPipe = Pipe()
         let stderrPipe = Pipe()

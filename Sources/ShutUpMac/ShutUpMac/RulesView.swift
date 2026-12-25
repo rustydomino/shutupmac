@@ -1662,18 +1662,6 @@ private struct RuleDetailView: View {
         case "dryRunLog", "dry_run_log":
             return "Log: \(action.message ?? "")"
 
-        case "exec":
-            let arguments =
-                action.arguments?.joined(separator: " ")
-                    ?? ""
-
-            return [
-                action.command ?? "",
-                arguments,
-            ]
-            .filter { !$0.isEmpty }
-            .joined(separator: " ")
-
         default:
             return "Unknown action: \(action.type)"
         }
@@ -1688,9 +1676,6 @@ private struct RuleDetailView: View {
 
         case "dryRunLog", "dry_run_log":
             return "text.bubble"
-
-        case "exec":
-            return "terminal"
 
         default:
             return "questionmark.circle"
@@ -1802,8 +1787,6 @@ private extension AutomationRuleConfig {
             return true
         }
 
-        return action.command != nil
-            || action.message != nil
-            || !(action.arguments ?? []).isEmpty
+        return action.message != nil
     }
 }

@@ -172,22 +172,8 @@ public struct RedactionPolicy: Equatable, Sendable {
                 message: "[SUPPRESSED BY REDACTION]"
             )
 
-        case .exec(let command, let arguments):
-            return .exec(
-                command: command,
-                arguments: arguments.map { _ in
-                    "[REDACTED]"
-                }
-            )
-
-        case .shutUpMacDismiss(
-            let command,
-            let notificationKey
-        ):
-            return .shutUpMacDismiss(
-                command: command,
-                notificationKey: notificationKey
-            )
+        case .shutUpMacDismiss(let notificationKey):
+            return .shutUpMacDismiss(notificationKey: notificationKey)
         }
     }
 

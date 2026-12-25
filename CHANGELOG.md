@@ -8,6 +8,10 @@
 - Kept the previous Control Center and SystemUIServer Clock searches as fallbacks for older macOS versions; the shared fix applies to both the GUI app and `shutupmac-cli`.
 - Prevented failed Notification Center or Accessibility scans from being treated as empty scans and generating false notification-disappearance events; failed cycles are skipped until scanning succeeds again.
 
+### Changed
+
+- Removed configurable external command actions from Notilog and ShutUpMac automation. `--run-actions` continues to run supported ShutUpMac notification dismissals, and configs using the removed `exec` action are invalid.
+
 ## [0.6.0] - 2026-08-04
 
 ### Added

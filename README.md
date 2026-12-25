@@ -162,7 +162,7 @@ The **Rules** tab provides a deliberately small GUI for ordinary notification-di
 
 The Rules tab can enable or disable, add, edit, and delete ordinary rules. Its Rule Name header toggles Finder-style ascending and descending display order without rewriting the stored configuration order. Editing preserves the rule UUID and stored position. Rules using advanced event matching, advanced field combinations, or advanced actions remain visible but read-only so the GUI does not silently discard configuration it does not understand.
 
-Inside the ShutUpMac app, matching dismissal rules call the existing Accessibility dismissal engine directly through a host-injected callback. The app does not launch `shutupmac-cli` for these actions. The standalone `notilog-cli` retains the external-helper fallback when no in-process handler is supplied.
+Inside the ShutUpMac app, matching dismissal rules call the existing Accessibility dismissal engine directly through a host-injected callback. The app does not launch `shutupmac-cli` for these actions. The standalone `notilog-cli` can invoke ShutUpMac's fixed dismissal helper; configs cannot choose an executable or pass arbitrary command arguments.
 
 macOS may expose multiple notifications from one application as a single collapsed Accessibility stack. When a matching notification is represented by such a stack, the available AX action can clear the entire stack, including older nonmatching notifications from the same application. ShutUpMac records notification activity when logging is enabled, but the Accessibility API does not currently provide a dependable way to target one collapsed child notification.
 

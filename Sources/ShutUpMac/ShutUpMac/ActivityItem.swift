@@ -21,12 +21,7 @@ nonisolated struct ActivityNotificationSnapshot: Sendable {
 
 /// An app-owned copy of an action configured on a matched rule.
 nonisolated enum MatchedRuleActionSnapshot: Sendable, Equatable {
-    case dismissNotification(command: String)
-
-    case runCommand(
-        command: String,
-        arguments: [String]
-    )
+    case dismissNotification
 
     case diagnosticLog(message: String)
 
@@ -34,9 +29,6 @@ nonisolated enum MatchedRuleActionSnapshot: Sendable, Equatable {
         switch self {
         case .dismissNotification:
             return "Dismiss notification"
-
-        case .runCommand:
-            return "Run command or script"
 
         case .diagnosticLog:
             return "Diagnostic log"

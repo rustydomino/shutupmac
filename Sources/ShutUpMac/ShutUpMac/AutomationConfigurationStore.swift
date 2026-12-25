@@ -45,8 +45,7 @@ final class AutomationConfigurationStore:
                 )
 
             // Decoding valid JSON is not enough. Converting
-            // every configured rule also catches invalid actions
-            // such as an exec action with no command.
+            // every configured rule also catches unsupported actions.
             _ = try candidate.notificationRules()
 
             configuration = candidate

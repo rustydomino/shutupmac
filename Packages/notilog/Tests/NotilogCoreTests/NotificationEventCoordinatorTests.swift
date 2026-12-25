@@ -202,9 +202,7 @@ final class NotificationEventCoordinatorTests: XCTestCase {
                 matchingRule(
                     name: "Dismiss notification",
                     actions: [
-                        .shutUpMacDismiss(
-                            command: "/usr/bin/true"
-                        ),
+                        .shutUpMacDismiss,
                     ]
                 ),
             ],

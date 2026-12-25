@@ -358,18 +358,14 @@ final class NotificationAutomationProcessorTests: XCTestCase {
         let firstRule = matchingRule(
             name: "First dismiss rule",
             actions: [
-                .shutUpMacDismiss(
-                    command: "/usr/bin/true"
-                )
+                .shutUpMacDismiss
             ]
         )
 
         let secondRule = matchingRule(
             name: "Second dismiss rule",
             actions: [
-                .shutUpMacDismiss(
-                    command: "/usr/bin/true"
-                )
+                .shutUpMacDismiss
             ]
         )
 
@@ -407,10 +403,7 @@ final class NotificationAutomationProcessorTests: XCTestCase {
 
         XCTAssertEqual(
             result.actionResults[0].resolvedAction,
-            .shutUpMacDismiss(
-                command: "/usr/bin/true",
-                notificationKey: "alert-A"
-            )
+            .shutUpMacDismiss(notificationKey: "alert-A")
         )
     }
 
@@ -418,18 +411,14 @@ final class NotificationAutomationProcessorTests: XCTestCase {
         let firstRule = matchingRule(
             name: "First dismiss rule",
             actions: [
-                .shutUpMacDismiss(
-                    command: "/usr/bin/false"
-                )
+                .shutUpMacDismiss
             ]
         )
 
         let secondRule = matchingRule(
             name: "Second dismiss rule",
             actions: [
-                .shutUpMacDismiss(
-                    command: "/usr/bin/false"
-                )
+                .shutUpMacDismiss
             ]
         )
 
@@ -610,10 +599,7 @@ final class NotificationAutomationProcessorTests: XCTestCase {
                     ),
                     actions: [
                         NotificationActionConfig(
-                            type: "exec",
-                            message: nil,
-                            command: nil,
-                            arguments: nil
+                            type: "exec"
                         )
                     ]
                 )
@@ -627,7 +613,7 @@ final class NotificationAutomationProcessorTests: XCTestCase {
         ) { error in
             XCTAssertEqual(
                 error as? AutomationConfigError,
-                .missingExecCommand
+                .unknownActionType("exec")
             )
         }
 

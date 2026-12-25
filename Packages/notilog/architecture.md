@@ -57,7 +57,7 @@ The original in-memory notification remains available to rule matching and confi
 - Keep the persistence layer independent of Accessibility APIs.
 - Keep rule evaluation independent of storage and console policy.
 - Make privacy controls explicit and composable.
-- Execute external commands directly without automatically invoking a shell.
+- Restrict automation to diagnostic logging and ShutUpMac notification dismissal.
 - Preserve enough operational metadata to debug automation without requiring notification content.
 
 ---
@@ -291,26 +291,11 @@ One matching rule can produce multiple `AutomationMatch` values when it defines 
 
 ### Template Expansion
 
-`TemplateExpander` resolves event and notification placeholders in action arguments and dry-run messages.
-
-The executable path of an `exec` action is not template-expanded. Argument values are expanded individually.
+`TemplateExpander` resolves event and notification placeholders in diagnostic log messages.
 
 ### Action Execution
 
-`ActionRunner` supports:
-
-- `dry_run_log`
-- `exec`
-- `shutupmac_dismiss`
-
-External commands are run with `Foundation.Process` and argument-array semantics. Notilog does not automatically invoke a shell.
-
-For `exec` actions:
-
-- The command must use an absolute path.
-- The file must be executable.
-- Standard output and standard error are captured.
-- Exit code and action status are recorded.
+`ActionRunner` supports `dry_run_log` and `shutupmac_dismiss`. It does not execute configured commands. The standalone CLI's dismissal fallback invokes only the fixed ShutUpMac helper with the notification key; GUI hosting uses an in-process dismissal handler.
 
 Current action statuses:
 
@@ -420,7 +405,7 @@ Nonempty selected fields become `[REDACTED]`. Genuinely empty fields remain empt
 
 Rules and configured actions continue using the original notification in memory. This preserves content-based matching and template expansion.
 
-Consequently, an external `exec` action can still receive original notification content when its configured arguments reference content templates. That external process is outside Notilog's redaction boundary.
+Diagnostic logging and rule matching use the original notification in memory. Redaction applies to Notilog-owned output and persistence boundaries.
 
 Current redaction does not automatically hide:
 
@@ -469,11 +454,11 @@ The current CLI is a synchronous foreground process:
 
 - AX scans occur serially.
 - Rule evaluation and action execution occur serially for each event.
-- External processes are awaited before the watch loop continues.
+- The fixed ShutUpMac dismissal helper is awaited before the watch loop continues when no in-process handler is available.
 - Delayed ShutUpMac checks are represented as pending in-memory records and evaluated during later scans.
 - Fatal configuration, database, or permission failures terminate the command.
 
-This model is simple and predictable, but high-latency external actions can delay subsequent scans.
+This model is simple and predictable, but a slow dismissal helper can delay subsequent scans.
 
 ---
 

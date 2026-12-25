@@ -199,9 +199,7 @@ final class NotificationMonitorTests: XCTestCase {
                     name: "Dismiss notification",
                     eventTypes: [.appeared],
                     actions: [
-                        .shutUpMacDismiss(
-                            command: "/usr/bin/true"
-                        )
+                        .shutUpMacDismiss
                     ]
                 )
             ],

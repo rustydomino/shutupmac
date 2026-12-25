@@ -10,16 +10,6 @@
         {
           "type": "dry_run_log",
           "message": "notification={{notification.app}} title={{notification.title}} key={{notification.key}}"
-        },
-        {
-          "type": "exec",
-          "command": "/usr/bin/true",
-          "arguments": [
-            "--notification-key",
-            "{{notification.key}}",
-            "--app",
-            "{{notification.app}}"
-          ]
         }
       ]
     },
@@ -34,13 +24,7 @@
       },
       "actions": [
         {
-          "type": "exec",
-          "command": "/usr/local/bin/shutupmac-cli",
-          "arguments": [
-            "dismiss",
-            "--notification-key",
-            "{{notification.key}}"
-          ]
+          "type": "shutupmac_dismiss"
         }
       ]
     }

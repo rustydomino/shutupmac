@@ -200,33 +200,17 @@ public struct NotificationExceptionConfig: Codable {
 public struct NotificationActionConfig: Codable {
     public let type: String
     public let message: String?
-    public let command: String?
-    public let arguments: [String]?
 
     public init(
         type: String,
-        message: String? = nil,
-        command: String? = nil,
-        arguments: [String]? = nil
+        message: String? = nil
     ) {
         self.type = type
         self.message = message
-        self.command = command
-        self.arguments = arguments
     }
 
     public func action() throws -> NotificationAction {
         switch type {
-        case "exec":
-            guard let command, !command.isEmpty else {
-                throw AutomationConfigError.missingExecCommand
-            }
-
-            return .exec(
-                command: command,
-                arguments: arguments ?? []
-            )
-
         case "dryRunLog", "dry_run_log":
             guard let message, !message.isEmpty else {
                 throw AutomationConfigError.missingDryRunLogMessage
@@ -235,9 +219,7 @@ public struct NotificationActionConfig: Codable {
             return .dryRunLog(message: message)
 
         case "shutupmac_dismiss":
-            return .shutUpMacDismiss(
-                command: command ?? NotificationAction.defaultShutUpMacCommand
-            )
+            return .shutUpMacDismiss
 
         default:
             throw AutomationConfigError.unknownActionType(type)
@@ -247,16 +229,12 @@ public struct NotificationActionConfig: Codable {
 
 public enum AutomationConfigError: Error, Equatable, CustomStringConvertible {
     case unknownActionType(String)
-    case missingExecCommand
     case missingDryRunLogMessage
 
     public var description: String {
         switch self {
         case let .unknownActionType(type):
             return "Unknown action type: \(type)"
-
-        case .missingExecCommand:
-            return "Exec action is missing command"
 
         case .missingDryRunLogMessage:
             return "Dry-run log action is missing message"

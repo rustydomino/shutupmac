@@ -34,11 +34,8 @@ final class NotificationStoreTests: XCTestCase {
 
         let result = ActionRunResult(
             ruleName: "Dismiss notification",
-            action: .shutUpMacDismiss(
-                command: "/usr/bin/true"
-            ),
+            action: .shutUpMacDismiss,
             resolvedAction: .shutUpMacDismiss(
-                command: "/usr/bin/true",
                 notificationKey: notification.key
             ),
             event: event,

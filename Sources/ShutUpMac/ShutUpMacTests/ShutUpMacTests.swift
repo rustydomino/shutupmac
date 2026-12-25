@@ -774,9 +774,7 @@ final class ShutUpMacTests: XCTestCase {
             id: ruleID,
             name: "Example rule",
             actions: [
-                .dismissNotification(
-                    command: "shutupmac-cli"
-                )
+                .dismissNotification
             ]
         )
 
@@ -823,9 +821,7 @@ final class ShutUpMacTests: XCTestCase {
             id: UUID(),
             name: "Duplicate name",
             actions: [
-                .dismissNotification(
-                    command: "shutupmac-cli"
-                )
+                .dismissNotification
             ]
         )
 
@@ -874,15 +870,7 @@ final class ShutUpMacTests: XCTestCase {
     
     func testActionSnapshotsUseExpectedDisplayNames() {
         let dismissAction = MatchedRuleActionSnapshot
-            .dismissNotification(
-                command: "shutupmac-cli"
-            )
-
-        let commandAction = MatchedRuleActionSnapshot
-            .runCommand(
-                command: "/usr/bin/echo",
-                arguments: ["Hello"]
-            )
+            .dismissNotification
 
         let diagnosticAction = MatchedRuleActionSnapshot
             .diagnosticLog(
@@ -892,11 +880,6 @@ final class ShutUpMacTests: XCTestCase {
         XCTAssertEqual(
             dismissAction.displayName,
             "Dismiss notification"
-        )
-
-        XCTAssertEqual(
-            commandAction.displayName,
-            "Run command or script"
         )
 
         XCTAssertEqual(
@@ -1643,12 +1626,8 @@ final class ShutUpMacTests: XCTestCase {
             ],
             actions: [
                 NotificationActionConfig(
-                    type: "exec",
-                    command: "/usr/bin/logger",
-                    arguments: [
-                        "--",
-                        "advanced-rule",
-                    ]
+                    type: "dryRunLog",
+                    message: "Advanced first action"
                 ),
                 NotificationActionConfig(
                     type: "dryRunLog",
@@ -1819,20 +1798,11 @@ final class ShutUpMacTests: XCTestCase {
 
         XCTAssertEqual(
             writtenAdvancedRule.actions[0].type,
-            "exec"
+            "dryRunLog"
         )
-
         XCTAssertEqual(
-            writtenAdvancedRule.actions[0].command,
-            "/usr/bin/logger"
-        )
-
-        XCTAssertEqual(
-            writtenAdvancedRule.actions[0].arguments,
-            [
-                "--",
-                "advanced-rule",
-            ]
+            writtenAdvancedRule.actions[0].message,
+            "Advanced first action"
         )
 
         XCTAssertEqual(

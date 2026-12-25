@@ -240,11 +240,8 @@ final class CompletedActionVerificationCoordinatorTests:
 
         return ActionRunResult(
             ruleName: ruleName,
-            action: .shutUpMacDismiss(
-                command: "/usr/bin/true"
-            ),
+            action: .shutUpMacDismiss,
             resolvedAction: .shutUpMacDismiss(
-                command: "/usr/bin/true",
                 notificationKey: notificationKey
             ),
             event: event,

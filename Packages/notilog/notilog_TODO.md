@@ -151,7 +151,7 @@ _Last updated: 2026-08-04_
 | Action status | Verification status | Meaning |
 |---|---|---|
 | `dry_run` | `nil` | No action executed |
-| `succeeded` | `pending` | External helper accepted the request; delayed check required |
+| `succeeded` | `pending` | Fixed ShutUpMac helper accepted the request; delayed check required |
 | `uncertain` | `pending` | ShutUpMac acted but saw no immediate progress |
 | `succeeded` | `probably_succeeded` | In-process handler reported a clear, or a delayed check found the key absent |
 | `failed` | `definitely_failed` | In-process handler reported failure |

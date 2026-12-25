@@ -95,9 +95,6 @@ struct RulesMatchedCell: View {
         case .dismissNotification:
             return "bell.slash"
 
-        case .runCommand:
-            return "terminal"
-
         case .diagnosticLog:
             return "ladybug"
         }

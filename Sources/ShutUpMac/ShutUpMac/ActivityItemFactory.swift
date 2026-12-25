@@ -223,16 +223,8 @@ nonisolated enum ActivityItemFactory {
         from action: NotificationAction
     ) -> MatchedRuleActionSnapshot {
         switch action {
-        case .shutUpMacDismiss(let command):
-            return .dismissNotification(
-                command: command
-            )
-
-        case .exec(let command, let arguments):
-            return .runCommand(
-                command: command,
-                arguments: arguments
-            )
+        case .shutUpMacDismiss:
+            return .dismissNotification
 
         case .dryRunLog(let message):
             return .diagnosticLog(
