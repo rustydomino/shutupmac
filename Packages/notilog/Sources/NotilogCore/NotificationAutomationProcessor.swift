@@ -4,6 +4,8 @@ public enum AutomationExecutionMode: Equatable {
     case disabled
     case dryRun
     case runActions
+    /// Runs only ShutUpMac notification dismissal actions; ignores all others.
+    case runDismissalsOnly
 }
 
 public struct NotificationAutomationProcessingResult {
@@ -75,6 +77,12 @@ public final class NotificationAutomationProcessor {
 
         for matchedRule in matchedRules {
             for action in matchedRule.actions {
+                if mode == .runDismissalsOnly {
+                    guard case .shutUpMacDismiss = action else {
+                        continue
+                    }
+                }
+
                 if case .shutUpMacDismiss = action {
                     guard !hasProcessedDismissAction else {
                         continue
@@ -101,6 +109,9 @@ public final class NotificationAutomationProcessor {
                     result = runner.runDryRun(match)
 
                 case .runActions:
+                    result = runner.run(match)
+
+                case .runDismissalsOnly:
                     result = runner.run(match)
                 }
 

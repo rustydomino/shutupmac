@@ -216,7 +216,8 @@ deinit {
         )
     }
 
-    /// Enables or disables rule action execution for subsequent cycles.
+    /// Enables or disables configured notification dismissal actions for
+    /// subsequent cycles. Other configured actions are never run by the GUI.
     ///
     /// Monitoring and persistence continue while automation is disabled.
     /// The caller must invoke this on the same serial queue used for
@@ -225,7 +226,7 @@ deinit {
         _ enabled: Bool
     ) {
         monitor.replaceAutomationMode(
-            enabled ? .runActions : .disabled
+            enabled ? .runDismissalsOnly : .disabled
         )
     }
 

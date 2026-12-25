@@ -80,7 +80,7 @@ final class ShutUpMacApplicationDelegate: NSObject, NSApplicationDelegate {
             automationMode:
             AppPreferences
                 .notilogRulesAutoDismissEnabled
-                ? .runActions
+                ? .runDismissalsOnly
                 : .disabled,
             dismissalHandler: { notificationKey in
                 guard let key = NotificationAXKey(

@@ -634,7 +634,7 @@ final nonisolated class NotilogMonitoringController:
             let automationMode:
                 AutomationExecutionMode =
                 enabled
-                    ? .runActions
+                    ? .runDismissalsOnly
                     : .disabled
 
             self.automationMode = automationMode

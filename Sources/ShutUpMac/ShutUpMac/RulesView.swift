@@ -87,14 +87,19 @@ struct RulesView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Toggle(
-                "Enable rules-based auto-dismiss",
-                isOn: $notilogRulesAutoDismissEnabled
-            )
-            .frame(
-                maxWidth: .infinity,
-                alignment: .leading
-            )
+            VStack(alignment: .leading, spacing: 4) {
+                Toggle(
+                    "Enable rules-based auto-dismiss",
+                    isOn: $notilogRulesAutoDismissEnabled
+                )
+
+                Text(
+                    "The GUI only runs ShutUpMac notification dismissal actions. Other configured actions are ignored."
+                )
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 20)
             .padding(.vertical, 16)
 
