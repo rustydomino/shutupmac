@@ -26,6 +26,7 @@ import AppKit
 // MARK: - Configuration
 
 enum Config {
+    static let menuBarAgentBundleID = "com.apple.MenuBarAgent"
     static let systemUIServerBundleID = "com.apple.systemuiserver"
     static let controlCenterBundleID = "com.apple.controlcenter"
 

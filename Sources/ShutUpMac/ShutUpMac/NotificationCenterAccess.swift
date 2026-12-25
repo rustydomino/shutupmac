@@ -41,6 +41,47 @@ func findClockMenuExtra(
     }
 }
 
+func axElementAttribute(_ element: AXUIElement, _ name: String) -> AXUIElement? {
+    guard let value = attr(element, name), CFGetTypeID(value) == AXUIElementGetTypeID() else {
+        return nil
+    }
+
+    return unsafeBitCast(value, to: AXUIElement.self)
+}
+
+func findClockMenuExtra(in app: NSRunningApplication) -> AXUIElement? {
+    let axApp = AXUIElementCreateApplication(app.processIdentifier)
+    var roots: [AXUIElement] = []
+
+    if app.bundleIdentifier == Config.menuBarAgentBundleID {
+        // On macOS 27.3, MenuBarAgent exposes the Clock through AXExtrasMenuBar.
+        // Its hosted-view descendants contain the actionable AXMenuBarItem.
+        if let extrasMenuBar = axElementAttribute(axApp, "AXExtrasMenuBar") {
+            roots.append(extrasMenuBar)
+        }
+
+        // AXWindows is another observed MenuBarAgent route. Keep it as a
+        // fallback because the available roots can vary by system state.
+        roots.append(contentsOf: children(axApp, kAXWindowsAttribute))
+    }
+
+    // Preserve the historical application-root search, including for older
+    // macOS releases where Control Center or SystemUIServer owns the Clock.
+    roots.append(axApp)
+
+    var searchedRoots: [AXUIElement] = []
+    for root in roots {
+        guard !searchedRoots.contains(where: { CFEqual($0, root) }) else { continue }
+        searchedRoots.append(root)
+
+        if let clock = findClockMenuExtra(root) {
+            return clock
+        }
+    }
+
+    return nil
+}
+
 // MARK: - Notification Center Detection
 
 func isNotificationCenterWindow(_ e: AXUIElement) -> Bool {
@@ -186,6 +227,7 @@ func waitForNotificationCenterOpenPanelWindow() -> AXUIElement? {
 /// closing, so this uses the Accessibility representation of the menu bar Clock.
 func pressClockMenuExtra(label: String) -> Bool {
     let candidateBundleIDs = [
+        Config.menuBarAgentBundleID,
         Config.controlCenterBundleID,
         Config.systemUIServerBundleID
     ]
@@ -196,9 +238,7 @@ func pressClockMenuExtra(label: String) -> Bool {
         for app in apps {
             debugLog("Searching for Clock in app: bundle=\(app.bundleIdentifier ?? "nil") name=\(app.localizedName ?? "nil") pid=\(app.processIdentifier)")
 
-            let axApp = AXUIElementCreateApplication(app.processIdentifier)
-
-            if let clock = findClockMenuExtra(axApp) {
+            if let clock = findClockMenuExtra(in: app) {
                 debugLog("FOUND CLOCK: \(describe(clock))")
 
                 let err = AXUIElementPerformAction(clock, kAXPressAction as CFString)
