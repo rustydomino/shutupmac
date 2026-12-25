@@ -73,6 +73,25 @@ public struct ScannerDebugInfo {
     }
 }
 
+public enum NotificationScanError: Error, Equatable, CustomStringConvertible {
+    case accessibilityPermissionMissing
+    case notificationCenterUnavailable
+    case accessibilityReadFailed(bundleIdentifier: String, code: Int32)
+
+    public var description: String {
+        switch self {
+        case .accessibilityPermissionMissing:
+            return "Accessibility permission is not enabled"
+
+        case .notificationCenterUnavailable:
+            return "No Notification Center process is available"
+
+        case .accessibilityReadFailed(let bundleIdentifier, let code):
+            return "Could not read the Accessibility tree for \(bundleIdentifier) (AX error \(code))"
+        }
+    }
+}
+
 enum NotificationScannerConfig {
     static let notificationCenterBundleIDs = [
         "com.apple.notificationcenterui",
@@ -151,8 +170,22 @@ public final class NotificationScanner {
     private var dumpedDebugKeys = Set<String>()
     
     public private(set) var debugInfo = ScannerDebugInfo(notificationCenterProcessCount: 0, visitedAXElementCount: 0, candidateNotificationCount: 0)
-    public func scan() -> [VisibleNotification] {
+    public func scan() -> Result<[VisibleNotification], NotificationScanError> {
+        debugInfo = ScannerDebugInfo(
+            notificationCenterProcessCount: 0,
+            visitedAXElementCount: 0,
+            candidateNotificationCount: 0
+        )
+
+        guard AXIsProcessTrusted() else {
+            return .failure(.accessibilityPermissionMissing)
+        }
+
         let apps = notificationCenterApplications()
+
+        guard !apps.isEmpty else {
+            return .failure(.notificationCenterUnavailable)
+        }
 
         let scanStats = scanAXElements(in: apps)
 
@@ -161,7 +194,12 @@ public final class NotificationScanner {
             visitedAXElementCount: scanStats.visitedCount,
             candidateNotificationCount: scanStats.candidateNotificationCount
         )
-        return scanStats.notifications
+
+        if let error = scanStats.error {
+            return .failure(error)
+        }
+
+        return .success(scanStats.notifications)
     }
 
     private func notificationCenterApplications() -> [NSRunningApplication] {
@@ -177,14 +215,60 @@ public final class NotificationScanner {
     private func scanAXElements(in apps: [NSRunningApplication]) -> (
         visitedCount: Int,
         candidateNotificationCount: Int,
-        notifications: [VisibleNotification]
+        notifications: [VisibleNotification],
+        error: NotificationScanError?
     ) {
 
         var visited = Set<String>()
         var candidateNotificationCount = 0
         var notifications: [VisibleNotification] = []
+        var scanError: NotificationScanError?
 
-        func walk(_ element: AXUIElement, depth: Int) {
+        func children(
+            of element: AXUIElement,
+            attribute: String,
+            bundleIdentifier: String
+        ) -> [AXUIElement] {
+            var value: AnyObject?
+            let error = AXUIElementCopyAttributeValue(
+                element,
+                attribute as CFString,
+                &value
+            )
+
+            switch error {
+            case .success:
+                guard let elements = value as? [AXUIElement] else {
+                    if scanError == nil {
+                        scanError = .accessibilityReadFailed(
+                            bundleIdentifier: bundleIdentifier,
+                            code: error.rawValue
+                        )
+                    }
+                    return []
+                }
+
+                return elements
+
+            case .noValue, .attributeUnsupported:
+                return []
+
+            default:
+                if scanError == nil {
+                    scanError = .accessibilityReadFailed(
+                        bundleIdentifier: bundleIdentifier,
+                        code: error.rawValue
+                    )
+                }
+                return []
+            }
+        }
+
+        func walk(
+            _ element: AXUIElement,
+            depth: Int,
+            bundleIdentifier: String
+        ) {
             if depth > 12 {
                 return
             }
@@ -239,15 +323,27 @@ public final class NotificationScanner {
             }
             
             for childAttribute in [kAXChildrenAttribute, kAXVisibleChildrenAttribute, "AXChildrenInNavigationOrder"] {
-                for child in children(element, childAttribute) {
-                    walk(child, depth: depth + 1)
+                for child in children(
+                    of: element,
+                    attribute: childAttribute as String,
+                    bundleIdentifier: bundleIdentifier
+                ) {
+                    walk(
+                        child,
+                        depth: depth + 1,
+                        bundleIdentifier: bundleIdentifier
+                    )
                 }
             }
         }
 
         for app in apps {
             let appElement = AXUIElementCreateApplication(app.processIdentifier)
-            walk(appElement, depth: 0)
+            walk(
+                appElement,
+                depth: 0,
+                bundleIdentifier: app.bundleIdentifier ?? "unknown"
+            )
         }
 
         var seenNotificationKeys = Set<String>()
@@ -259,7 +355,12 @@ public final class NotificationScanner {
             }
         }
 
-        return (visited.count, candidateNotificationCount, uniqueNotifications)
+        return (
+            visited.count,
+            candidateNotificationCount,
+            uniqueNotifications,
+            scanError
+        )
 
 
     }

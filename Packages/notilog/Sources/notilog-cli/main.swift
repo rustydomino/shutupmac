@@ -728,10 +728,31 @@ case "watch":
 
     var didReportPreviousStateRecovery = false
 
+    var lastScanFailureDescription: String?
+
     try withExtendedLifetime(monitoringProcessLock) {
         while true {
             let scanTimestamp = Date()
-            let notifications = scanner.scan()
+            let notifications: [VisibleNotification]
+
+            switch scanner.scan() {
+            case .success(let scannedNotifications):
+                notifications = scannedNotifications
+                lastScanFailureDescription = nil
+
+            case .failure(let error):
+                if lastScanFailureDescription != error.description {
+                    watchOutput.routineError(
+                        "Notification scan failed: \(error)\n"
+                    )
+                    lastScanFailureDescription = error.description
+                }
+
+                Thread.sleep(
+                    forTimeInterval: startupConfiguration.scanInterval
+                )
+                continue
+            }
 
             _ = try monitor.processScan(
                 notifications: notifications,

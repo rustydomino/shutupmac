@@ -115,17 +115,54 @@ feature expansion.
 ## Deferred work requiring a concrete need
 
 - [ ] Define restart behavior for stale `pending` dismissal verifications.
-- [ ] Improve the standalone ShutUpMac CLI outcome contract with structured or
-      distinct machine-readable results if stderr parsing becomes a practical
-      problem.
 - [ ] Add Activity details or structured filters only if search and the current
       table prove insufficient.
-- [ ] Consider asynchronous external action execution only if synchronous
-      actions cause measurable scan delays.
 - [ ] Investigate individually dismissing children of expanded notification
       stacks only if macOS exposes a dependable AX path.
 - [ ] Consider attachment capture only together with an explicit privacy and
       persistence policy.
+
+## GUI app issues to address before the CLI review
+
+- [x] Distinguish a failed Notification Center or Accessibility scan from a
+      successful scan that found no notifications, so transient failures do
+      not create false disappearance events. Failed scans now leave tracker
+      state unchanged until a successful scan is available.
+- [ ] Make Clear All report success only when the Accessibility control was
+      found and the clear/close operation was confirmed.
+- [ ] Avoid revisiting overlapping Accessibility child collections during AX
+      tree searches.
+- [ ] Probe macOS 27 temporary notification banners and compare their AX
+      subroles and available dismiss actions with persistent Notification
+      Center items.
+
+## Deferred CLI and shared-runtime review
+
+Revisit these together after the GUI app issues above. The CLI execution and
+output policies need a deliberate design pass before changing `--run-actions`.
+
+- [ ] Reassess `notilog-cli watch --run-actions` trust and authorization,
+      including configured commands that run as the current user.
+- [ ] Prevent notification text from becoming shell syntax when templates are
+      used with shell-based configured commands such as `/bin/sh -c`.
+- [ ] Ensure `notilog-cli watch --debug --redact` does not print raw AX text
+      that bypasses redaction.
+- [ ] Escape terminal control characters in notification text printed by the
+      CLI.
+- [ ] Prevent configured commands from blocking a monitoring cycle: drain
+      stdout and stderr concurrently, bound captured output, and define a
+      timeout policy.
+- [ ] Consider asynchronous external action execution if synchronous CLI
+      actions cause measurable scan delays.
+- [ ] End CLI watch sessions on normal interrupt and shutdown.
+- [ ] Close SQLite handles when `NotificationStore` initialization fails.
+- [ ] Bound or clear the debug scanner's retained notification-key set during
+      long diagnostic sessions.
+- [ ] Improve the standalone ShutUpMac CLI outcome contract with structured or
+      distinct machine-readable results if stderr parsing becomes a practical
+      problem.
+- [ ] Record and defer any additional CLI issues found during the later review
+      until the CLI execution policy is agreed.
 
 ## Explicitly out of scope unless reopened
 

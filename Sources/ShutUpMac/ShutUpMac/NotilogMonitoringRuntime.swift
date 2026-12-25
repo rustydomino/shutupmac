@@ -191,7 +191,15 @@ deinit {
         at timestamp: Date,
         actionTimestampProvider: () -> Date = { Date() }
     ) throws -> NotificationMonitoringResult {
-        let notifications = scanner.scan()
+        let notifications: [VisibleNotification]
+
+        switch scanner.scan() {
+        case .success(let scannedNotifications):
+            notifications = scannedNotifications
+
+        case .failure(let error):
+            throw error
+        }
 
         return try monitor.processScan(
             notifications: notifications,
