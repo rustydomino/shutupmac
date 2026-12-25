@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- Restored **Clear All Notifications** on macOS 27 by discovering the Clock menu extra through MenuBarAgent's Accessibility tree and pressing it to open and close Notification Center.
+- Kept the previous Control Center and SystemUIServer Clock searches as fallbacks for older macOS versions; the shared fix applies to both the GUI app and `shutupmac-cli`.
+
 ## [0.6.0] - 2026-08-04
 
 ### Added
